@@ -61,7 +61,7 @@ function renderBlock(block: Block): string {
           return `<tr>${row.map((c) => cell(c, tag)).join('')}</tr>`;
         })
         .join('');
-      return `<table style="border-collapse:collapse;${styleDecls(block.style)}">${rowsHtml}</table>`;
+      return `<table style="${escapeAttr(`border-collapse:collapse;${styleDecls(block.style)}`)}">${rowsHtml}</table>`;
     }
   }
 }
