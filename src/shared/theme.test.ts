@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { getTheme, setTheme, applyTheme, cycleTheme } from './theme';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { getTheme, setTheme, applyTheme, cycleTheme, initTheme } from './theme';
 
 describe('theme', () => {
   beforeEach(() => {
@@ -27,5 +27,41 @@ describe('theme', () => {
     expect(cycleTheme()).toBe('dark');
     expect(cycleTheme()).toBe('system');
     expect(cycleTheme()).toBe('light');
+  });
+
+  it('initTheme applies the stored theme immediately', () => {
+    localStorage.setItem('doceditor:theme', 'dark');
+    initTheme();
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+  });
+
+  it('initTheme re-applies on system change only when mode is system', () => {
+    let changeHandler: (() => void) | null = null;
+    let prefersDark = false;
+    const mql = {
+      get matches() {
+        return prefersDark;
+      },
+      addEventListener: (_type: string, cb: () => void) => {
+        changeHandler = cb;
+      },
+    } as unknown as MediaQueryList;
+    const spy = vi.spyOn(window, 'matchMedia').mockReturnValue(mql);
+
+    // mode 'light': a system change must NOT alter data-theme
+    setTheme('light');
+    initTheme();
+    prefersDark = true;
+    changeHandler?.();
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+
+    // mode 'system': a system change DOES update data-theme
+    setTheme('system');
+    initTheme();
+    prefersDark = true;
+    changeHandler?.();
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+
+    spy.mockRestore();
   });
 });

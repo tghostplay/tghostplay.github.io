@@ -31,8 +31,9 @@ export function cycleTheme(): ThemeMode {
 }
 
 export function initTheme(): void {
+  const mql = window.matchMedia('(prefers-color-scheme: dark)');
   applyTheme();
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  mql.addEventListener('change', () => {
     if (getTheme() === 'system') applyTheme('system');
   });
 }
