@@ -1,4 +1,6 @@
 import '../shared/styles/tokens.css';
 import '../shared/styles/base.css';
+import './dashboard.css';
+import { initDashboard } from './dashboard';
 
-document.querySelector('#app')!.textContent = 'Dashboard';
+void initDashboard();
