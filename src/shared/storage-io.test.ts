@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createProject, saveProject, exportProject, importProject, listProjects, reconcileIndex } from './storage';
+import { createProject, saveProject, exportProject, importProject, listProjects, reconcileIndex, getProject } from './storage';
 import { idbPut } from './idb';
 
 async function blobToJson(blob: Blob): Promise<unknown> {
@@ -26,6 +26,8 @@ describe('storage export/import', () => {
     expect(meta.id).not.toBe(rec.id);
     expect(meta.name).toBe('Original');
     expect(listProjects()).toHaveLength(2);
+    const imported = await getProject(meta.id);
+    expect(imported!.data).toBe('payload');
   });
 
   it('rejects invalid json', async () => {

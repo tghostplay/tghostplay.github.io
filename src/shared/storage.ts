@@ -92,8 +92,8 @@ function isProjectFile(value: unknown): value is ProjectFile {
   if (typeof value !== 'object' || value === null) return false;
   const v = value as Record<string, unknown>;
   if (v.format !== 'doc-editor-project' || v.version !== 1) return false;
-  const p = v.project as Record<string, unknown> | undefined;
-  if (!p) return false;
+  const p = v.project as Record<string, unknown> | null;
+  if (typeof p !== 'object' || p === null || Array.isArray(p)) return false;
   if (p.type !== 'html' && p.type !== 'latex') return false;
   if (typeof p.name !== 'string') return false;
   if (typeof p.createdAt !== 'number' || typeof p.updatedAt !== 'number') return false;
