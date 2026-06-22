@@ -31,7 +31,7 @@ export function mountCanvas(container: HTMLElement, state: EditorState): void {
       wrap.addEventListener('drop', (e) => {
         e.preventDefault();
         const from = Number(e.dataTransfer?.getData('text/plain'));
-        if (!Number.isNaN(from)) state.moveBlock(from, index);
+        if (!Number.isNaN(from) && from !== index) state.moveBlock(from, index);
       });
 
       const tools = document.createElement('div');

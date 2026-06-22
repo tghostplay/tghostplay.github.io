@@ -33,4 +33,35 @@ describe('mountCanvas', () => {
     container.querySelector<HTMLButtonElement>('.he-block__tools button[data-action="delete"]')!.click();
     expect(state.doc.blocks).toHaveLength(0);
   });
+
+  it('reorders blocks via drag and drop', () => {
+    const state = new EditorState(emptyDoc());
+    const a = state.addBlock('heading');
+    const b = state.addBlock('paragraph');
+    mountCanvas(container, state);
+    const wraps = container.querySelectorAll<HTMLElement>('.he-block');
+    const store: Record<string, string> = {};
+    const dataTransfer = {
+      setData: (k: string, v: string) => {
+        store[k] = v;
+      },
+      getData: (k: string) => store[k] ?? '',
+    };
+    const dragstart = new Event('dragstart') as Event & { dataTransfer: typeof dataTransfer };
+    dragstart.dataTransfer = dataTransfer;
+    wraps[0]!.dispatchEvent(dragstart);
+    const drop = new Event('drop', { cancelable: true }) as Event & { dataTransfer: typeof dataTransfer };
+    drop.dataTransfer = dataTransfer;
+    wraps[1]!.dispatchEvent(drop);
+    expect(state.doc.blocks[0]!.id).toBe(b.id);
+    expect(state.doc.blocks[1]!.id).toBe(a.id);
+  });
+
+  it('selects the page when the bare page background is clicked', () => {
+    const state = new EditorState(emptyDoc());
+    mountCanvas(container, state);
+    const page = container.querySelector<HTMLElement>('.he-page')!;
+    page.click();
+    expect(state.selection).toEqual({ type: 'page' });
+  });
 });
