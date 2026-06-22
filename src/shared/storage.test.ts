@@ -7,6 +7,7 @@ import {
   renameProject,
   deleteProject,
 } from './storage';
+import { idbPut } from './idb';
 
 describe('storage CRUD', () => {
   it('creates a project and lists it', async () => {
@@ -27,6 +28,11 @@ describe('storage CRUD', () => {
 
   it('throws when saving a missing project', async () => {
     await expect(saveProject('nope', 1)).rejects.toThrow();
+  });
+
+  it('throws when the index entry is missing', async () => {
+    await idbPut({ id: 'ghost', type: 'html', schemaVersion: 1, data: null });
+    await expect(saveProject('ghost', 'x')).rejects.toThrow();
   });
 
   it('renames a project', async () => {

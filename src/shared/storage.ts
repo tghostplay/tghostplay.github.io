@@ -48,13 +48,12 @@ export async function createProject(
 export async function saveProject(id: string, data: unknown): Promise<void> {
   const existing = await idbGet(id);
   if (!existing) throw new Error(`Projekt ${id} nicht gefunden`);
-  await idbPut({ ...existing, data });
   const index = readIndex();
   const meta = index.find((m) => m.id === id);
-  if (meta) {
-    meta.updatedAt = Date.now();
-    writeIndex(index);
-  }
+  if (!meta) throw new Error(`Projekt ${id} nicht im Index gefunden`);
+  await idbPut({ ...existing, data });
+  meta.updatedAt = Date.now();
+  writeIndex(index);
 }
 
 export async function renameProject(id: string, name: string): Promise<void> {
