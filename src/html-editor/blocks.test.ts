@@ -30,5 +30,23 @@ describe('renderBlockEditor', () => {
     const el = renderBlockEditor(state.doc.blocks[0]!, state);
     expect(el.tagName).toBe('TABLE');
     expect(el.querySelector('th')).toBeTruthy();
+    const th = el.querySelector('th') as HTMLElement;
+    th.textContent = 'Kopf';
+    th.dispatchEvent(new Event('input'));
+    const blk = state.doc.blocks[0]!;
+    expect(blk.type).toBe('table');
+    if (blk.type === 'table') expect(blk.rows[0]![0]).toBe('Kopf');
+  });
+
+  it('writes list item edits back to state', () => {
+    const state = new EditorState(emptyDoc());
+    state.addBlock('list');
+    const el = renderBlockEditor(state.doc.blocks[0]!, state);
+    const li = el.querySelector('li') as HTMLElement;
+    li.textContent = 'X';
+    li.dispatchEvent(new Event('input'));
+    const blk = state.doc.blocks[0]!;
+    expect(blk.type).toBe('list');
+    if (blk.type === 'list') expect(blk.items[0]).toBe('X');
   });
 });
