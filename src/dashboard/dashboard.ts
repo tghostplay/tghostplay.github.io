@@ -11,7 +11,7 @@ import {
 } from '../shared/storage';
 import type { EditorType, ProjectMeta } from '../shared/types';
 import { formatRelativeTime } from '../shared/format';
-import { escapeHtml } from '../shared/escape';
+import { escapeAttr, escapeHtml } from '../shared/escape';
 
 const EDITOR_PATH: Record<EditorType, string> = {
   html: '/html-editor/',
@@ -33,19 +33,19 @@ function downloadBlob(blob: Blob, filename: string): void {
 
 function tile(type: EditorType, title: string, desc: string): string {
   return `<article class="tile" data-tile="${type}">
-    <h2>${title}</h2>
-    <p>${desc}</p>
+    <h2>${escapeHtml(title)}</h2>
+    <p>${escapeHtml(desc)}</p>
     <button type="button" data-new="${type}">Neues Projekt</button>
   </article>`;
 }
 
 function rowHtml(m: ProjectMeta): string {
-  return `<li data-id="${m.id}">
-    <button class="row-open" type="button" data-open="${m.id}">${escapeHtml(m.name)}</button>
+  return `<li data-id="${escapeAttr(m.id)}">
+    <button class="row-open" type="button" data-open="${escapeAttr(m.id)}">${escapeHtml(m.name)}</button>
     <span class="row-time">${formatRelativeTime(m.updatedAt)}</span>
-    <button type="button" data-rename="${m.id}">Umbenennen</button>
-    <button type="button" data-export="${m.id}">Export</button>
-    <button type="button" data-delete="${m.id}">Löschen</button>
+    <button type="button" data-rename="${escapeAttr(m.id)}">Umbenennen</button>
+    <button type="button" data-export="${escapeAttr(m.id)}">Export</button>
+    <button type="button" data-delete="${escapeAttr(m.id)}">Löschen</button>
   </li>`;
 }
 
