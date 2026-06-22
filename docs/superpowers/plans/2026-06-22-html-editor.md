@@ -1371,6 +1371,7 @@ describe('mountProperties (block)', () => {
     input.value = '18';
     input.dispatchEvent(new Event('change'));
     const blk = state.doc.blocks[0]!;
+    expect(blk.type).toBe('paragraph');
     if (blk.type === 'paragraph') expect(blk.style.fontSize).toBe(18);
     void b;
   });
@@ -1383,6 +1384,7 @@ describe('mountProperties (block)', () => {
     sel.value = '3';
     sel.dispatchEvent(new Event('change'));
     const blk = state.doc.blocks[0]!;
+    expect(blk.type).toBe('heading');
     if (blk.type === 'heading') expect(blk.level).toBe(3);
   });
 });
