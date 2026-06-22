@@ -1,9 +1,19 @@
-import type { EditorType } from './types';
+import type { EditorType, ProjectMeta, ProjectRecord } from './types';
 import { getProject, listProjects } from './storage';
-import { createAutosaver } from './autosave';
+import { createAutosaver, type Autosaver } from './autosave';
 import { initTheme } from './theme';
 import './header';
-import { escapeAttr, escapeHtml } from './escape';
+import { escapeAttr } from './escape';
+
+export interface EditorContext {
+  root: HTMLElement;
+  id: string;
+  record: ProjectRecord;
+  meta: ProjectMeta | undefined;
+  autosaver: Autosaver;
+}
+
+export type EditorRenderer = (ctx: EditorContext) => void;
 
 function renderMessage(root: HTMLElement, type: EditorType, message: string): void {
   root.innerHTML = `
@@ -14,29 +24,9 @@ function renderMessage(root: HTMLElement, type: EditorType, message: string): vo
     </main>`;
 }
 
-function renderEditor(
-  root: HTMLElement,
-  type: EditorType,
-  id: string,
-  name: string,
-  value: string,
-): void {
-  root.innerHTML = `
-    <app-header current="${type}" project-name="${escapeAttr(name)}"></app-header>
-    <main class="editor-skeleton">
-      <p class="editor-skeleton__hint">Platzhalter-Editor – speichert automatisch.</p>
-      <textarea class="editor-skeleton__area">${escapeHtml(value)}</textarea>
-    </main>`;
-  const area = root.querySelector<HTMLTextAreaElement>('.editor-skeleton__area')!;
-  const autosaver = createAutosaver(id);
-  area.addEventListener('input', () => autosaver.schedule(area.value));
-  window.addEventListener('beforeunload', () => {
-    void autosaver.flush();
-  });
-}
-
 export async function bootEditorPage(
   type: EditorType,
+  renderContent: EditorRenderer,
   root: HTMLElement = document.querySelector<HTMLElement>('#app')!,
 ): Promise<void> {
   initTheme();
@@ -51,6 +41,13 @@ export async function bootEditorPage(
     return;
   }
   const meta = listProjects().find((m) => m.id === id);
-  const value = typeof record.data === 'string' ? record.data : '';
-  renderEditor(root, type, id, meta?.name ?? '', value);
+  root.innerHTML = `
+    <app-header current="${type}" project-name="${escapeAttr(meta?.name ?? '')}"></app-header>
+    <main class="editor-mount"></main>`;
+  const mount = root.querySelector<HTMLElement>('.editor-mount')!;
+  const autosaver = createAutosaver(id);
+  window.addEventListener('beforeunload', () => {
+    void autosaver.flush();
+  });
+  renderContent({ root: mount, id, record, meta, autosaver });
 }
