@@ -29,6 +29,7 @@ describe('autosave', () => {
     a.schedule('z');
     await a.flush();
     expect(saveProject).toHaveBeenCalledWith('p1', 'z');
+    expect(saveProject).toHaveBeenCalledTimes(1);
   });
 
   it('flush without pending changes does nothing', async () => {

@@ -7,7 +7,7 @@ export interface Autosaver {
 
 export function createAutosaver(id: string, delay = 800): Autosaver {
   let timer: ReturnType<typeof setTimeout> | null = null;
-  let pending: unknown;
+  let pending: unknown = undefined;
   let dirty = false;
 
   return {
@@ -18,7 +18,9 @@ export function createAutosaver(id: string, delay = 800): Autosaver {
       timer = setTimeout(() => {
         timer = null;
         dirty = false;
-        void saveProject(id, pending);
+        saveProject(id, pending).catch((err) => {
+          console.error('[autosave] Speichern fehlgeschlagen', err);
+        });
       }, delay);
     },
     async flush() {
