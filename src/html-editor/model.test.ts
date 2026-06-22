@@ -11,6 +11,7 @@ describe('model', () => {
 
   it('creates a table block with a 2x2 grid', () => {
     const b = createBlock('table');
+    expect(b.type).toBe('table');
     if (b.type === 'table') {
       expect(b.rows).toHaveLength(2);
       expect(b.rows[0]).toHaveLength(2);
@@ -30,6 +31,7 @@ describe('model', () => {
     expect(isHtmlDoc({ docVersion: 2 })).toBe(false);
     expect(isHtmlDoc('x')).toBe(false);
     expect(isHtmlDoc(null)).toBe(false);
+    expect(isHtmlDoc({ docVersion: 1, page: {} })).toBe(false);
   });
 
   it('styleDecls emits pt for font and mm for spacing', () => {
