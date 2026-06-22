@@ -36,14 +36,16 @@ describe('theme', () => {
   });
 
   it('initTheme re-applies on system change only when mode is system', () => {
-    let changeHandler: (() => void) | null = null;
+    // Holder statt let-Variable: TS verfolgt Closure-Mutationen einer lokalen
+    // let-Variable nicht und würde sie fälschlich auf null/never verengen.
+    const captured: { handler: (() => void) | null } = { handler: null };
     let prefersDark = false;
     const mql = {
       get matches() {
         return prefersDark;
       },
       addEventListener: (_type: string, cb: () => void) => {
-        changeHandler = cb;
+        captured.handler = cb;
       },
     } as unknown as MediaQueryList;
     const spy = vi.spyOn(window, 'matchMedia').mockReturnValue(mql);
@@ -52,14 +54,14 @@ describe('theme', () => {
     setTheme('light');
     initTheme();
     prefersDark = true;
-    changeHandler?.();
+    captured.handler?.();
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
 
     // mode 'system': a system change DOES update data-theme
     setTheme('system');
     initTheme();
     prefersDark = true;
-    changeHandler?.();
+    captured.handler?.();
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
 
     spy.mockRestore();
