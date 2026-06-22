@@ -75,6 +75,7 @@ export class EditorState {
   moveBlock(fromIndex: number, toIndex: number): void {
     const blocks = this._doc.blocks;
     if (fromIndex < 0 || fromIndex >= blocks.length) return;
+    if (toIndex < 0 || toIndex >= blocks.length) return;
     const [moved] = blocks.splice(fromIndex, 1);
     blocks.splice(toIndex, 0, moved!);
     this.saved();
@@ -84,7 +85,10 @@ export class EditorState {
   updateBlock(id: string, patch: Record<string, unknown>): void {
     const b = this._doc.blocks.find((x) => x.id === id);
     if (!b) return;
-    Object.assign(b, patch);
+    const safe = { ...patch };
+    delete safe.id;
+    delete safe.type;
+    Object.assign(b, safe);
     this.saved();
     this.notify();
   }

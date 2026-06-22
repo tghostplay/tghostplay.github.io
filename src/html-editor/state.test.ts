@@ -37,6 +37,7 @@ describe('EditorState', () => {
     const b = state.addBlock('paragraph');
     state.updateStyle(b.id, { fontSize: 14 });
     const blk = state.doc.blocks[0]!;
+    expect(blk.type).toBe('paragraph');
     if (blk.type === 'paragraph') expect(blk.style.fontSize).toBe(14);
   });
 
