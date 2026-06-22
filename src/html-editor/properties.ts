@@ -1,5 +1,5 @@
 import type { EditorState } from './state';
-import type { Block } from './model';
+import type { Align, Block } from './model';
 
 function labeled(labelText: string, input: HTMLElement): HTMLElement {
   const wrap = document.createElement('label');
@@ -43,7 +43,7 @@ function styleControls(container: HTMLElement, state: EditorState, block: Block 
     if (block.style.align === a) opt.selected = true;
     align.appendChild(opt);
   }
-  align.addEventListener('change', () => state.updateStyle(block.id, { align: align.value as never }));
+  align.addEventListener('change', () => state.updateStyle(block.id, { align: align.value as Align }));
   container.append(labeled('Ausrichtung', align));
 
   container.append(
@@ -171,7 +171,11 @@ function blockSpecific(container: HTMLElement, state: EditorState, block: Block)
 
 export function mountProperties(container: HTMLElement, state: EditorState): void {
   const render = (): void => {
-    container.innerHTML = '<h2 class="he-panel__title">Eigenschaften</h2>';
+    container.textContent = '';
+    const title = document.createElement('h2');
+    title.className = 'he-panel__title';
+    title.textContent = 'Eigenschaften';
+    container.append(title);
     const sel = state.selection;
     if (sel.type === 'none') {
       const p = document.createElement('p');
