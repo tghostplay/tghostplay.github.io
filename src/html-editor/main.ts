@@ -1,4 +1,5 @@
 import '../shared/styles/tokens.css';
 import '../shared/styles/base.css';
+import { bootEditorPage } from '../shared/editorPage';
 
-document.querySelector('#app')!.textContent = 'HTML-Editor';
+void bootEditorPage('html');
