@@ -24,7 +24,7 @@ function pageCss(page: PageConfig): string {
 }
 
 function styleAttr(decls: string): string {
-  return decls ? ` style="${decls}"` : '';
+  return decls ? ` style="${escapeAttr(decls)}"` : '';
 }
 
 function renderBlock(block: Block): string {
@@ -54,7 +54,7 @@ function renderBlock(block: Block): string {
         ? `border:${block.style.border.width}px ${block.style.border.style} ${block.style.border.color};`
         : '';
       const cell = (txt: string, tag: 'td' | 'th') =>
-        `<${tag} style="${cellBorder}padding:1mm">${escapeHtml(txt)}</${tag}>`;
+        `<${tag} style="${escapeAttr(`${cellBorder}padding:1mm`)}">${escapeHtml(txt)}</${tag}>`;
       const rowsHtml = block.rows
         .map((row, ri) => {
           const tag: 'td' | 'th' = block.headerRow && ri === 0 ? 'th' : 'td';
