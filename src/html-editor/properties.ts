@@ -64,6 +64,75 @@ function styleControls(container: HTMLElement, state: EditorState, block: Block 
   container.append(labeled('Rahmen', borderToggle));
 }
 
+function pageControls(container: HTMLElement, state: EditorState): void {
+  const page = state.doc.page;
+
+  const size = document.createElement('select');
+  size.dataset.prop = 'size';
+  for (const s of ['A4', 'Letter', 'A5'] as const) {
+    const opt = document.createElement('option');
+    opt.value = s;
+    opt.textContent = s;
+    if (page.size === s) opt.selected = true;
+    size.appendChild(opt);
+  }
+  size.addEventListener('change', () => state.updatePage({ size: size.value as never }));
+  container.append(labeled('Seitengröße', size));
+
+  const sides = [
+    ['top', 'Rand oben'],
+    ['right', 'Rand rechts'],
+    ['bottom', 'Rand unten'],
+    ['left', 'Rand links'],
+  ] as const;
+  for (const [key, label] of sides) {
+    container.append(
+      labeled(`${label} (mm)`, numberInput(`margin-${key}`, page.margin[key], (n) =>
+        state.updatePage({ margin: { ...state.doc.page.margin, [key]: n } }),
+      )),
+    );
+  }
+
+  const headerText = document.createElement('input');
+  headerText.type = 'text';
+  headerText.dataset.prop = 'headerText';
+  headerText.value = page.header?.text ?? '';
+  headerText.addEventListener('change', () =>
+    state.updatePage({ header: headerText.value ? { text: headerText.value, align: page.header?.align ?? 'center' } : undefined }),
+  );
+  container.append(labeled('Kopfzeile', headerText));
+
+  const footerText = document.createElement('input');
+  footerText.type = 'text';
+  footerText.dataset.prop = 'footerText';
+  footerText.value = page.footer?.text ?? '';
+  footerText.addEventListener('change', () =>
+    state.updatePage({
+      footer: {
+        text: footerText.value,
+        align: page.footer?.align ?? 'center',
+        showPageNumber: page.footer?.showPageNumber ?? false,
+      },
+    }),
+  );
+  container.append(labeled('Fußzeile', footerText));
+
+  const pageNum = document.createElement('input');
+  pageNum.type = 'checkbox';
+  pageNum.dataset.prop = 'footerPageNumber';
+  pageNum.checked = page.footer?.showPageNumber ?? false;
+  pageNum.addEventListener('change', () =>
+    state.updatePage({
+      footer: {
+        text: state.doc.page.footer?.text ?? '',
+        align: state.doc.page.footer?.align ?? 'center',
+        showPageNumber: pageNum.checked,
+      },
+    }),
+  );
+  container.append(labeled('Seitenzahl in Fußzeile', pageNum));
+}
+
 function blockSpecific(container: HTMLElement, state: EditorState, block: Block): void {
   switch (block.type) {
     case 'heading': {
@@ -191,7 +260,9 @@ export function mountProperties(container: HTMLElement, state: EditorState): voi
       blockSpecific(container, state, block);
       return;
     }
-    // sel.type === 'page' → in Task 10 ausgebaut
+    if (sel.type === 'page') {
+      pageControls(container, state);
+    }
   };
   state.subscribe(render);
   render();
