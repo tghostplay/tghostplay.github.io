@@ -6,6 +6,7 @@ describe('app-header', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
     localStorage.clear();
+    document.documentElement.removeAttribute('data-theme');
   });
 
   it('renders the editor type label', () => {
@@ -26,5 +27,11 @@ describe('app-header', () => {
     btn.click();
     expect(getTheme()).toBe('dark');
     expect(btn.textContent).toContain('Dunkel');
+  });
+
+  it('degrades gracefully for an unknown current value', () => {
+    document.body.innerHTML = '<app-header current="unknown"></app-header>';
+    const span = document.querySelector('.app-header__type')!;
+    expect(span.textContent).toBe('');
   });
 });

@@ -25,13 +25,13 @@ export class AppHeader extends HTMLElement {
     this.innerHTML = `
       <header class="app-header">
         <a class="app-header__home" href="/">Dokument-Editor</a>
-        <span class="app-header__type">${TYPE_LABELS[current] ?? ''}</span>
+        <span class="app-header__type">${escapeHtml(TYPE_LABELS[current] ?? '')}</span>
         ${projectName ? `<span class="app-header__project">${escapeHtml(projectName)}</span>` : ''}
         <button class="app-header__theme" type="button"></button>
       </header>`;
     const btn = this.querySelector<HTMLButtonElement>('.app-header__theme')!;
     const sync = () => {
-      btn.textContent = `Theme: ${THEME_LABELS[getTheme()]}`;
+      btn.textContent = `Design: ${THEME_LABELS[getTheme()]}`;
     };
     sync();
     btn.addEventListener('click', () => {
