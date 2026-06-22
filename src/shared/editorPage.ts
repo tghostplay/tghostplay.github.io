@@ -3,14 +3,7 @@ import { getProject, listProjects } from './storage';
 import { createAutosaver } from './autosave';
 import { initTheme } from './theme';
 import './header';
-
-function escapeAttr(s: string): string {
-  return s.replace(/"/g, '&quot;');
-}
-
-function escapeText(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-}
+import { escapeAttr, escapeHtml } from './escape';
 
 function renderMessage(root: HTMLElement, type: EditorType, message: string): void {
   root.innerHTML = `
@@ -32,7 +25,7 @@ function renderEditor(
     <app-header current="${type}" project-name="${escapeAttr(name)}"></app-header>
     <main class="editor-skeleton">
       <p class="editor-skeleton__hint">Platzhalter-Editor – speichert automatisch.</p>
-      <textarea class="editor-skeleton__area">${escapeText(value)}</textarea>
+      <textarea class="editor-skeleton__area">${escapeHtml(value)}</textarea>
     </main>`;
   const area = root.querySelector<HTMLTextAreaElement>('.editor-skeleton__area')!;
   const autosaver = createAutosaver(id);

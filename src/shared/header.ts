@@ -1,4 +1,5 @@
 import { cycleTheme, getTheme, type ThemeMode } from './theme';
+import { escapeHtml } from './escape';
 
 const TYPE_LABELS: Record<string, string> = {
   dashboard: 'Dashboard',
@@ -11,12 +12,6 @@ const THEME_LABELS: Record<ThemeMode, string> = {
   dark: 'Dunkel',
   system: 'System',
 };
-
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) =>
-    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
-  );
-}
 
 export class AppHeader extends HTMLElement {
   connectedCallback(): void {
