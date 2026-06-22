@@ -1,12 +1,26 @@
 import type { Block, HtmlDoc, PageConfig } from '../model';
 import { styleDecls } from '../model';
-import { escapeHtml } from '../../shared/escape';
+import { escapeAttr, escapeHtml } from '../../shared/escape';
 
 const SIZE: Record<PageConfig['size'], string> = { A4: 'A4', Letter: 'letter', A5: 'A5' };
 
+function marginBox(pos: 'top' | 'bottom', align: 'left' | 'center' | 'right', content: string): string {
+  return `@${pos}-${align} { content: ${content}; }`;
+}
+
 function pageCss(page: PageConfig): string {
   const m = page.margin;
-  return `@page { size: ${SIZE[page.size]}; margin: ${m.top}mm ${m.right}mm ${m.bottom}mm ${m.left}mm; }`;
+  const boxes: string[] = [];
+  if (page.header) {
+    boxes.push(marginBox('top', page.header.align, JSON.stringify(page.header.text)));
+  }
+  if (page.footer) {
+    const content = page.footer.showPageNumber
+      ? `${JSON.stringify(page.footer.text + ' ')} counter(page)`
+      : JSON.stringify(page.footer.text);
+    boxes.push(marginBox('bottom', page.footer.align, content));
+  }
+  return `@page { size: ${SIZE[page.size]}; margin: ${m.top}mm ${m.right}mm ${m.bottom}mm ${m.left}mm; ${boxes.join(' ')} }`;
 }
 
 function styleAttr(decls: string): string {
@@ -25,8 +39,30 @@ function renderBlock(block: Block): string {
       return `<div style="height:${block.height}mm"></div>`;
     case 'pagebreak':
       return `<div style="break-before:page;page-break-before:always;"></div>`;
-    default:
-      return '';
+    case 'image': {
+      const width = block.widthPct != null ? `width:${block.widthPct}%;` : '';
+      const decls = `${width}${styleDecls(block.style)}`;
+      return `<img src="${escapeAttr(block.src)}" alt="${escapeAttr(block.alt)}"${styleAttr(decls)}>`;
+    }
+    case 'list': {
+      const tag = block.ordered ? 'ol' : 'ul';
+      const items = block.items.map((it) => `<li>${escapeHtml(it)}</li>`).join('');
+      return `<${tag}${styleAttr(styleDecls(block.style))}>${items}</${tag}>`;
+    }
+    case 'table': {
+      const cellBorder = block.style.border
+        ? `border:${block.style.border.width}px ${block.style.border.style} ${block.style.border.color};`
+        : '';
+      const cell = (txt: string, tag: 'td' | 'th') =>
+        `<${tag} style="${cellBorder}padding:1mm">${escapeHtml(txt)}</${tag}>`;
+      const rowsHtml = block.rows
+        .map((row, ri) => {
+          const tag: 'td' | 'th' = block.headerRow && ri === 0 ? 'th' : 'td';
+          return `<tr>${row.map((c) => cell(c, tag)).join('')}</tr>`;
+        })
+        .join('');
+      return `<table style="border-collapse:collapse;${styleDecls(block.style)}">${rowsHtml}</table>`;
+    }
   }
 }
 
@@ -45,4 +81,14 @@ body { font-family: serif; }
 ${body}
 </body>
 </html>`;
+}
+
+export function downloadHtml(doc: HtmlDoc, filename: string): void {
+  const blob = new Blob([exportHtml(doc)], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
 }
