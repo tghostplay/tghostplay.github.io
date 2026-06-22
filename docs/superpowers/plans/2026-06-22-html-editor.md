@@ -684,7 +684,7 @@ describe('htmlExport (part 1)', () => {
       ]),
     );
     expect(html).toContain('<h2');
-    expect(html).toContain('Titel &lt;x>');
+    expect(html).toContain('Titel &lt;x&gt;');
     expect(html).toContain('Hallo &amp; Co');
     expect(html).toContain('font-size:11pt');
   });
