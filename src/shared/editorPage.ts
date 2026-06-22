@@ -17,7 +17,7 @@ export type EditorRenderer = (ctx: EditorContext) => void;
 
 function renderMessage(root: HTMLElement, type: EditorType, message: string): void {
   root.innerHTML = `
-    <app-header current="${type}"></app-header>
+    <app-header current="${escapeAttr(type)}"></app-header>
     <main class="editor-empty">
       <p>${message}</p>
       <a href="/">Zurück zum Dashboard</a>
@@ -42,7 +42,7 @@ export async function bootEditorPage(
   }
   const meta = listProjects().find((m) => m.id === id);
   root.innerHTML = `
-    <app-header current="${type}" project-name="${escapeAttr(meta?.name ?? '')}"></app-header>
+    <app-header current="${escapeAttr(type)}" project-name="${escapeAttr(meta?.name ?? '')}"></app-header>
     <main class="editor-mount"></main>`;
   const mount = root.querySelector<HTMLElement>('.editor-mount')!;
   const autosaver = createAutosaver(id);
