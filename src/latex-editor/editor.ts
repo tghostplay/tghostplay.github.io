@@ -36,7 +36,13 @@ export function createEditor(
     getSource: () => view.state.doc.toString(),
     setSource: (text) =>
       view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } }),
-    insertAtCursor: (text) => view.dispatch(view.state.replaceSelection(text)),
+    insertAtCursor: (text) => {
+      const pos = view.state.selection.main.head;
+      view.dispatch({
+        changes: { from: pos, insert: text },
+        selection: { anchor: pos + text.length },
+      });
+    },
     replaceSelection: (text) => view.dispatch(view.state.replaceSelection(text)),
     getSelection: () => {
       const range = view.state.selection.main;
