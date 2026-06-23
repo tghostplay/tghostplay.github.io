@@ -54,7 +54,9 @@ export function renderBlockEditor(block: Block, state: EditorState): HTMLElement
           const cell = document.createElement(block.headerRow && r === 0 ? 'th' : 'td');
           cell.contentEditable = 'true';
           cell.textContent = cellText;
-          cell.style.border = '1px solid #ccc';
+          if (block.style.border) {
+            cell.style.border = `${block.style.border.width}px ${block.style.border.style} ${block.style.border.color}`;
+          }
           cell.style.padding = '1mm';
           cell.addEventListener('input', () => state.setCell(block.id, r, c, cell.textContent ?? ''));
           tr.appendChild(cell);

@@ -109,3 +109,9 @@
   color: #888;
   border: 1px dashed #bbb;
 }
+
+.he-page td,
+.he-page th {
+  outline: 1px dashed var(--color-border);
+  outline-offset: -1px;
+}

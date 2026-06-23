@@ -53,4 +53,18 @@ describe('htmlExport (part 2)', () => {
     expect(html).toContain('@bottom-center');
     expect(html).toContain('counter(page)');
   });
+
+  it('does not let header/footer text break out of the <style> block', () => {
+    const html = exportHtml(
+      docWith({
+        page: {
+          size: 'A4',
+          margin: { top: 20, right: 20, bottom: 20, left: 20 },
+          header: { text: '</style><script>alert(1)</script>', align: 'center' },
+        },
+      }),
+    );
+    expect(html).not.toContain('<script');
+    expect(html).not.toContain('</style><script');
+  });
 });

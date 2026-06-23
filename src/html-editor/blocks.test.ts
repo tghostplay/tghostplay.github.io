@@ -49,4 +49,12 @@ describe('renderBlockEditor', () => {
     expect(blk.type).toBe('list');
     if (blk.type === 'list') expect(blk.items[0]).toBe('X');
   });
+
+  it('does not draw inline cell borders when the table has no border style', () => {
+    const state = new EditorState(emptyDoc());
+    state.addBlock('table');
+    const el = renderBlockEditor(state.doc.blocks[0]!, state);
+    const th = el.querySelector('th') as HTMLElement;
+    expect(th.style.border).toBe('');
+  });
 });

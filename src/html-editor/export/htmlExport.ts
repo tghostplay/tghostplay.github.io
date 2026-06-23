@@ -4,6 +4,18 @@ import { escapeAttr, escapeHtml } from '../../shared/escape';
 
 const SIZE: Record<PageConfig['size'], string> = { A4: 'A4', Letter: 'letter', A5: 'A5' };
 
+// Quote a string for safe use inside a CSS `content:` declaration that itself
+// sits inside a <style> element. Escapes backslash, double-quote, and < > (so it
+// cannot close the <style> element) plus control chars, via CSS hex escapes.
+function cssString(s: string): string {
+  const escaped = s.replace(/[\\"<> -]/g, (c) => {
+    if (c === '\\') return '\\\\';
+    if (c === '"') return '\\"';
+    return `\\${c.charCodeAt(0).toString(16)} `;
+  });
+  return `"${escaped}"`;
+}
+
 function marginBox(pos: 'top' | 'bottom', align: 'left' | 'center' | 'right', content: string): string {
   return `@${pos}-${align} { content: ${content}; }`;
 }
@@ -12,12 +24,12 @@ function pageCss(page: PageConfig): string {
   const m = page.margin;
   const boxes: string[] = [];
   if (page.header) {
-    boxes.push(marginBox('top', page.header.align, JSON.stringify(page.header.text)));
+    boxes.push(marginBox('top', page.header.align, cssString(page.header.text)));
   }
   if (page.footer) {
     const content = page.footer.showPageNumber
-      ? `${JSON.stringify(page.footer.text + ' ')} counter(page)`
-      : JSON.stringify(page.footer.text);
+      ? `${cssString(page.footer.text + ' ')} counter(page)`
+      : cssString(page.footer.text);
     boxes.push(marginBox('bottom', page.footer.align, content));
   }
   return `@page { size: ${SIZE[page.size]}; margin: ${m.top}mm ${m.right}mm ${m.bottom}mm ${m.left}mm; ${boxes.join(' ')} }`;
