@@ -8,3 +8,13 @@ afterEach(() => {
   globalThis.indexedDB = new IDBFactory();
   _resetForTests();
 });
+
+// CodeMirror 6 benötigt ResizeObserver; happy-dom liefert es nicht.
+if (!('ResizeObserver' in globalThis)) {
+  class ResizeObserverStub {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  }
+  (globalThis as { ResizeObserver?: unknown }).ResizeObserver = ResizeObserverStub;
+}
