@@ -26,4 +26,7 @@ describe('stripDelimiters', () => {
   it('returns raw when there are no delimiters', () => {
     expect(stripDelimiters('z')).toEqual({ latex: 'z', mode: 'raw' });
   });
+  it('trims whitespace inside the delimiters', () => {
+    expect(stripDelimiters('$ x^2 $')).toEqual({ latex: 'x^2', mode: 'inline' });
+  });
 });

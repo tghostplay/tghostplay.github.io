@@ -20,7 +20,7 @@ describe('createEditor', () => {
       changed = s;
     });
     ed.insertAtCursor('X');
-    expect(ed.getSource()).toContain('X');
+    expect(ed.getSource()).toBe('Xab');
     expect(changed).toBe(ed.getSource());
     ed.destroy();
   });

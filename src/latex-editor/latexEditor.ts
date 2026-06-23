@@ -38,6 +38,7 @@ export const renderLatexEditor: EditorRenderer = ({ root, record, meta, autosave
 
   root.querySelector<HTMLButtonElement>('.lx-formula')!.addEventListener('click', () => {
     const selection = editor.getSelection();
+    // Round-Trip geht von genau einer selektierten Formel aus.
     const { latex, mode } = stripDelimiters(selection);
     void import('./formula/mathfield')
       .then(({ createMathField }) => {
