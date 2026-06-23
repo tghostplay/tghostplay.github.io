@@ -1,5 +1,5 @@
 import type { EditorState } from './state';
-import type { Align, Block } from './model';
+import type { Align, Block, PageConfig } from './model';
 
 function labeled(labelText: string, input: HTMLElement): HTMLElement {
   const wrap = document.createElement('label');
@@ -64,6 +64,24 @@ function styleControls(container: HTMLElement, state: EditorState, block: Block 
   container.append(labeled('Rahmen', borderToggle));
 }
 
+function alignSelect(
+  prop: string,
+  value: 'left' | 'center' | 'right',
+  onChange: (a: 'left' | 'center' | 'right') => void,
+): HTMLSelectElement {
+  const sel = document.createElement('select');
+  sel.dataset.prop = prop;
+  for (const a of ['left', 'center', 'right'] as const) {
+    const opt = document.createElement('option');
+    opt.value = a;
+    opt.textContent = a;
+    if (value === a) opt.selected = true;
+    sel.appendChild(opt);
+  }
+  sel.addEventListener('change', () => onChange(sel.value as 'left' | 'center' | 'right'));
+  return sel;
+}
+
 function pageControls(container: HTMLElement, state: EditorState): void {
   const page = state.doc.page;
 
@@ -76,7 +94,7 @@ function pageControls(container: HTMLElement, state: EditorState): void {
     if (page.size === s) opt.selected = true;
     size.appendChild(opt);
   }
-  size.addEventListener('change', () => state.updatePage({ size: size.value as never }));
+  size.addEventListener('change', () => state.updatePage({ size: size.value as PageConfig['size'] }));
   container.append(labeled('Seitengröße', size));
 
   const sides = [
@@ -98,9 +116,19 @@ function pageControls(container: HTMLElement, state: EditorState): void {
   headerText.dataset.prop = 'headerText';
   headerText.value = page.header?.text ?? '';
   headerText.addEventListener('change', () =>
-    state.updatePage({ header: headerText.value ? { text: headerText.value, align: page.header?.align ?? 'center' } : undefined }),
+    state.updatePage({
+      header: headerText.value
+        ? { text: headerText.value, align: state.doc.page.header?.align ?? 'center' }
+        : undefined,
+    }),
   );
   container.append(labeled('Kopfzeile', headerText));
+
+  container.append(
+    labeled('Kopf-Ausrichtung', alignSelect('headerAlign', page.header?.align ?? 'center', (a) =>
+      state.updatePage({ header: { text: state.doc.page.header?.text ?? '', align: a } }),
+    )),
+  );
 
   const footerText = document.createElement('input');
   footerText.type = 'text';
@@ -110,12 +138,24 @@ function pageControls(container: HTMLElement, state: EditorState): void {
     state.updatePage({
       footer: {
         text: footerText.value,
-        align: page.footer?.align ?? 'center',
-        showPageNumber: page.footer?.showPageNumber ?? false,
+        align: state.doc.page.footer?.align ?? 'center',
+        showPageNumber: state.doc.page.footer?.showPageNumber ?? false,
       },
     }),
   );
   container.append(labeled('Fußzeile', footerText));
+
+  container.append(
+    labeled('Fuß-Ausrichtung', alignSelect('footerAlign', page.footer?.align ?? 'center', (a) =>
+      state.updatePage({
+        footer: {
+          text: state.doc.page.footer?.text ?? '',
+          align: a,
+          showPageNumber: state.doc.page.footer?.showPageNumber ?? false,
+        },
+      }),
+    )),
+  );
 
   const pageNum = document.createElement('input');
   pageNum.type = 'checkbox';

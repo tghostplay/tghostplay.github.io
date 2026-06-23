@@ -36,4 +36,18 @@ describe('mountProperties (page)', () => {
     cb.dispatchEvent(new Event('change'));
     expect(state.doc.page.footer?.showPageNumber).toBe(true);
   });
+
+  it('keeps the page number when the footer text is edited afterwards', () => {
+    const state = new EditorState(emptyDoc());
+    state.selectPage();
+    mountProperties(container, state);
+    const cb = container.querySelector<HTMLInputElement>('[data-prop="footerPageNumber"]')!;
+    cb.checked = true;
+    cb.dispatchEvent(new Event('change'));
+    const ft = container.querySelector<HTMLInputElement>('[data-prop="footerText"]')!;
+    ft.value = 'Fuß';
+    ft.dispatchEvent(new Event('change'));
+    expect(state.doc.page.footer?.text).toBe('Fuß');
+    expect(state.doc.page.footer?.showPageNumber).toBe(true);
+  });
 });
