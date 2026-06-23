@@ -1,0 +1,111 @@
+.he {
+  display: grid;
+  grid-template-columns: 200px 1fr 260px;
+  gap: 1px;
+  height: calc(100vh - 56px);
+  background: var(--color-border);
+}
+
+.he-panel {
+  background: var(--color-surface);
+  padding: var(--space);
+  overflow-y: auto;
+}
+
+.he-panel__title {
+  margin: 0 0 var(--space);
+  font-size: 1rem;
+}
+
+.he-palette__item {
+  display: block;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 8px;
+  text-align: left;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.he-main {
+  background: var(--color-bg);
+  overflow-y: auto;
+}
+
+.he-toolbar {
+  padding: var(--space);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.he-export {
+  padding: 8px 14px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  cursor: pointer;
+}
+
+.he-canvas {
+  padding: calc(var(--space) * 3);
+  display: flex;
+  justify-content: center;
+}
+
+.he-page {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 20mm;
+  background: #fff;
+  color: #000;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.2);
+}
+
+.he-page[data-size='A5'] { width: 148mm; min-height: 210mm; }
+.he-page[data-size='Letter'] { width: 216mm; min-height: 279mm; }
+
+.he-block {
+  position: relative;
+  border: 1px solid transparent;
+}
+
+.he-block--selected {
+  border-color: var(--color-accent);
+}
+
+.he-block__tools {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  display: none;
+  gap: 4px;
+}
+
+.he-block:hover .he-block__tools,
+.he-block--selected .he-block__tools {
+  display: flex;
+}
+
+.he-block__tools button {
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.he-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+}
+
+.block-image-empty,
+.block-pagebreak {
+  padding: var(--space);
+  text-align: center;
+  color: #888;
+  border: 1px dashed #bbb;
+}

@@ -1,6 +1,7 @@
 import '../shared/styles/tokens.css';
 import '../shared/styles/base.css';
+import './htmlEditor.css';
 import { bootEditorPage } from '../shared/editorPage';
-import { placeholderRenderer } from '../shared/placeholderEditor';
+import { renderHtmlEditor } from './htmlEditor';
 
-void bootEditorPage('html', placeholderRenderer);
+void bootEditorPage('html', renderHtmlEditor);
