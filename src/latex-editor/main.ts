@@ -1,6 +1,7 @@
 import '../shared/styles/tokens.css';
 import '../shared/styles/base.css';
+import './latexEditor.css';
 import { bootEditorPage } from '../shared/editorPage';
-import { placeholderRenderer } from '../shared/placeholderEditor';
+import { renderLatexEditor } from './latexEditor';
 
-void bootEditorPage('latex', placeholderRenderer);
+void bootEditorPage('latex', renderLatexEditor);
