@@ -8,7 +8,7 @@ const SIZE: Record<PageConfig['size'], string> = { A4: 'A4', Letter: 'letter', A
 // sits inside a <style> element. Escapes backslash, double-quote, and < > (so it
 // cannot close the <style> element) plus control chars, via CSS hex escapes.
 function cssString(s: string): string {
-  const escaped = s.replace(/[\\"<> -]/g, (c) => {
+  const escaped = s.replace(/[\\"<>\x00-\x1F]/g, (c) => {
     if (c === '\\') return '\\\\';
     if (c === '"') return '\\"';
     return `\\${c.charCodeAt(0).toString(16)} `;
