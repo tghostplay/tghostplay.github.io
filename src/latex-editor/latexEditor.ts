@@ -39,22 +39,26 @@ export const renderLatexEditor: EditorRenderer = ({ root, record, meta, autosave
   root.querySelector<HTMLButtonElement>('.lx-formula')!.addEventListener('click', () => {
     const selection = editor.getSelection();
     const { latex, mode } = stripDelimiters(selection);
-    void import('./formula/mathfield').then(({ createMathField }) => {
-      openFormulaModal(root, {
-        initialLatex: latex,
-        mode: mode === 'raw' ? 'display' : mode,
-        fieldFactory: createMathField,
-        onConfirm: (wrapped) => {
-          if (selection.length > 0) editor.replaceSelection(wrapped);
-          else editor.insertAtCursor(wrapped);
-          editor.focus();
-        },
+    void import('./formula/mathfield')
+      .then(({ createMathField }) => {
+        openFormulaModal(root, {
+          initialLatex: latex,
+          mode: mode === 'raw' ? 'display' : mode,
+          fieldFactory: createMathField,
+          onConfirm: (wrapped) => {
+            if (selection.length > 0) editor.replaceSelection(wrapped);
+            else editor.insertAtCursor(wrapped);
+            editor.focus();
+          },
+        });
+      })
+      .catch((err) => {
+        console.error('[latex-editor] MathLive konnte nicht geladen werden:', err);
       });
-    });
   });
 
-  const filename = `${(meta?.name ?? 'dokument').replace(/[^\w.-]+/g, '_')}.tex`;
   root.querySelector<HTMLButtonElement>('.lx-export')!.addEventListener('click', () => {
+    const filename = `${(meta?.name ?? 'dokument').replace(/[^\w.-]+/g, '_')}.tex`;
     downloadTex(editor.getSource(), filename);
   });
 
