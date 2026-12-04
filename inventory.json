@@ -1,0 +1,62 @@
+[
+  {
+    "name": "SafeLine WAF",
+    "keywords": [
+      "safeline",
+      "safeline-ce",
+      "chaitin"
+    ],
+    "version": "9.4.X",
+    "critical_asset": true
+  },
+  {
+    "name": "Docker",
+    "keywords": [
+      "docker",
+      "docker engine",
+      "docker compose",
+      "containerd",
+      "runc",
+      "moby",
+      "buildkit"
+    ],
+    "version": "29.10",
+    "critical_asset": true
+  },
+  {
+    "name": "Node.js",
+    "keywords": [
+      "node.js",
+      "nodejs",
+      "undici"
+    ],
+    "version": "18, 24",
+    "critical_asset": false
+  },
+  {
+    "name": "PHP",
+    "keywords": [
+      "php",
+      "php-fpm"
+    ],
+    "version": "8.6",
+    "critical_asset": false
+  },
+  {
+    "name": "Python",
+    "keywords": [
+      "python",
+      "cpython"
+    ],
+    "version": "3.12.7",
+    "critical_asset": false
+  },
+  {
+    "name": "Gitea",
+    "keywords": [
+      "gitea"
+    ],
+    "version": "",
+    "critical_asset": true
+  }
+]
